@@ -29,7 +29,9 @@ configMapGenerator:
       - TEX_CONCURRENCY=2
       - LLM_MATCH_MODEL=claude-sonnet-5-5
       - LLM_MATCH_EFFORT=medium
-      - MATCH_ON_APPLICATION_CREATED=true
+      # Off for the first imports (D-156): ~250 imported applications would each start a
+      # model call. A small PR turns it on once the imports are done (ROLLOUT-V1).
+      - MATCH_ON_APPLICATION_CREATED=false
       - LLM_CV_MODEL=claude-sonnet-5-5
       - LLM_CV_EFFORT=low
       - LLM_PACK_MODEL=claude-sonnet-5-5
