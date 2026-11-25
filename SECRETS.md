@@ -119,6 +119,8 @@ Namespace `data` (`platform/data/stores/secrets.sealedsecret.yaml`). Everything 
 | `pg-id`, `pg-notifications`, `pg-wallet`, `pg-pay`, `pg-tailor`, `pg-llm` | `username`, `password` (`kubernetes.io/basic-auth`) | the database owner of each api; `pg-id` bootstraps the cluster |
 | `redis-auth` | `password` | `requirepass` of Redis (id-api) |
 | `rabbitmq-definitions` | `definitions.json` | RabbitMQ users, one per api (SHA-256 password hashes), and their permissions |
+| `pg-tailor-<name>` (profile, sources, parser, catalog, tracker, generator) | `username`, `password` (`kubernetes.io/basic-auth`), in `tailor.sealedsecret.yaml` | the database owner of each `tailor-api-<name>` ([Tailor V1](#tailor-v1)) |
+| `rabbitmq-tailor-users` | `tailor-users.json` | the RabbitMQ users of the Tailor V1 services, loaded as one more definitions file ([Tailor V1](#tailor-v1)) |
 | `pg-r2` | `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY`, `ENDPOINT` | Barman Cloud: base backups and WAL to R2 `nl-pg-backups` |
 
 `pg-r2` from the R2 key `r2-pg-backups`, merged into the file without touching the other secrets:
@@ -146,6 +148,22 @@ A value from Bitwarden that joins an existing `<service>-secrets` (Google, Resen
 ## Model gateway
 
 `llm-gateway-secrets` holds `DATABASE_URL` and, merged in by the owner, `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`). The Codex login is not a secret here: it lives on the volume `llm-gateway-login`, written by `codex login --device-auth` in the pod. A client of the gateway keeps its key as `LLM_GATEWAY_KEY` in its own secrets (made with `scripts/client-key.mjs` of llm-gateway, never printed); the gateway's ConfigMap holds only the key's SHA-256 in `LLM_CLIENTS`. A client whose key is not made yet has the placeholder `keySha256` `feedface…`, on which `make placeholders` fails.
+
+## Tailor V1
+
+The seven `tailor-api-*` services, their six databases and five RabbitMQ users come in one PR. `infra` `scripts/seal-tailor-v1.sh` (run by the owner, after `bwu`, from `infra` with `gitops` next to it) generates every password and service token once and seals each into both of its places, so no value is written anywhere in the clear and none is stored: to change one, run it again for everything (`--only <service>` is not offered on purpose: the tokens are shared).
+
+| Value | Generated | Sealed into |
+|---|---|---|
+| password of role `tailor_<name>` (six) | random | `pg-tailor-<name>` (`data`, `platform/data/stores/tailor.sealedsecret.yaml`) and `DATABASE_URL` of `tailor-api-<name>-secrets` |
+| password of RabbitMQ user `tailor-api-<name>` (sources, parser, catalog, tracker, generator) | random | its SHA-256 hash in `rabbitmq-tailor-users` (`tailor-users.json`) and `RABBITMQ_URL` of the service |
+| internal token of sources | random | `INTERNAL_API_TOKEN` of sources, `SOURCES_TOKEN` of gateway and parser |
+| internal token of catalog | random | `INTERNAL_API_TOKEN` of catalog, `CATALOG_TOKEN` of tracker and generator |
+| internal token of profile | random | `INTERNAL_API_TOKEN` of profile, `PROFILE_TOKEN` of generator |
+| token of tailor-tex | Bitwarden `tailor-tex-secrets` (`INTERNAL_API_TOKEN=` line) | `TEX_TOKEN` of profile and generator |
+| R2 key of `nl-files-prod` | Bitwarden `r2-files-prod` | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` of generator |
+
+`LLM_GATEWAY_KEY` of parser and generator is made by the owner with `scripts/client-key.mjs` of `llm-gateway`, as for `tailor-api`, merged into their secrets with `kubeseal --merge-into`; its hash goes to `LLM_CLIENTS` of `apps/llm-gateway/prod` in the same PR. Until all of it is sealed, `make placeholders` fails.
 
 ## Service secrets
 

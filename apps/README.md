@@ -11,6 +11,8 @@ Services. Every folder `apps/<service>/prod` becomes Application `<service>-prod
 | `tailor-web/prod` | Tailor on `tailor.<domain>` (repo `tailor-web`): read-only `/api` proxy to tailor-api until sign-in |
 | `tailor-api/prod` | the API of Tailor (repo `tailor-api`), database `tailor`. Its route is `cv.<domain>`, rewritten under `/api/v1/cv` by its own Middleware, so only the CV files are public |
 | `tailor-tex/prod` | Tailor's TeX service (repo `tailor-tex`), internal, no database: CV data to a PDF. Only tailor-api calls it |
+| `tailor-api-gateway/prod` | Tailor V1: the single entry of tailor-web (repo `tailor-api-gateway`), internal, no database |
+| `tailor-api-profile/prod`, `tailor-api-sources/prod`, `tailor-api-parser/prod`, `tailor-api-catalog/prod`, `tailor-api-tracker/prod`, `tailor-api-generator/prod` | Tailor V1: one service per task (D-127), each with its database `tailor_<name>` and, but the profile, RabbitMQ; internal, two pods each. The generator takes `cv.<domain>` from `tailor-api` in the last step of the rollout |
 | `llm-gateway/prod` | the model gateway (repo `llm-gateway`), internal, database `llm`. One pod with the Codex login volume (`components/singleton`, D-105); callers listed in its folder |
 | `id-api/prod`, `notifications-api/prod`, `wallet-api/prod` | the account services, internal: no route (`components/internal`), reached by id-web and each other |
 | `digests/prod` | the daily digest of Google Analytics in the Telegram topic Digests (repo `digests`): a CronJob, no server |
@@ -55,7 +57,7 @@ grep -rl "example-$KIND" apps/$SVC | xargs sed -i '' "s/example-$KIND/$SVC/g"
 Then:
 
 1. `service.yaml`: the subdomain in ConfigMap `route`, or delete it and `components/subdomain` for the root domain.
-2. `kustomization.yaml`: the env of the service in `configMapGenerator`; `digest` and `source-sha` of the first image (summary of job `image` in the service repo). A zero digest would deploy an image that does not exist. From then on the deploy PRs keep both current.
+2. `kustomization.yaml`: the env of the service in `configMapGenerator`; `digest` and `source-sha` of the first image (summary of job `image` in the service repo). A zero digest would deploy an image that does not exist. From then on the deploy PRs keep both current. A folder prepared before its first image has the placeholder `sha256:feedface…` instead (`make placeholders` fails on it, so CI keeps the PR red until the real digest is in).
 3. Secrets: seal `<service>-secrets` ([SECRETS.md](../SECRETS.md)), or drop the file and its `resources` line.
 4. Callers of an api: the called api lists them by name in `patches` of its own `kustomization.yaml` (see `apps/wallet-api/prod`). A web or api pod may try to reach any api (NetworkPolicy `api-clients`), and only a listed caller gets through. A new call between services needs its line, and a missing one shows up only in prod, as a timeout: e2e runs without network policies. Any other destination of a service (a new data store, an external API not on 443) is a NetworkPolicy change in `components/` or `platform/policies/`, reviewed like any other.
 5. `make verify`.

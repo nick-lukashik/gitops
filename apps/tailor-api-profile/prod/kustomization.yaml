@@ -1,0 +1,61 @@
+# tailor-api-profile (repo tailor-api-profile): a person's profile document, its
+# versions and the master CV (step 1.1).
+# Internal (no route), database tailor_profile.
+# It calls tailor-tex, id-api (JWKS): each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-profile-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-profile-config
+    literals:
+      - LOG_LEVEL=info
+      # 2 pods + 1 in a rollout x 3 connections (platform/data/stores/postgres.yaml).
+      - DATABASE_POOL_MAX=3
+      # The PDF tool keeps its name tailor-tex until its rename (D-133).
+      - TEX_URL=http://tailor-tex.prod.svc
+# PLACEHOLDER digest and source-sha: the first image of tailor-api-profile is not
+# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
+# until the summary of job "image" of the first master build puts the real one here
+# (ROLLOUT-V1); from then on the deploy PRs keep both current.
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-profile
+    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+commonAnnotations:
+  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-profile
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

@@ -15,6 +15,8 @@ components:
   - ../../../components/singleton
 # Non-secret runtime env. The clients' key hashes are not secrets: the keys
 # are sealed in each client's own secrets (scripts/client-key.mjs of llm-gateway).
+# Tailor V1 adds tailor-api-parser and tailor-api-generator to LLM_CLIENTS with
+# the hashes of their keys, in the PR that seals the keys (ROLLOUT-V1).
 configMapGenerator:
   - name: llm-gateway-config
     literals:
@@ -66,5 +68,12 @@ patches:
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api
+            # Tailor V1: parses; matches, CVs and packs. Their keys: LLM_CLIENTS above.
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-parser
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
           ports:
             - port: http

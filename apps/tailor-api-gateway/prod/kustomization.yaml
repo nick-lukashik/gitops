@@ -1,0 +1,62 @@
+# tailor-api-gateway (repo tailor-api-gateway): the single entry of tailor-web into
+# Tailor (D-138): checks the person, joins the services' answers for a screen.
+# Internal (no route), no data store.
+# It calls the six tailor-api-* services and
+# id-api (JWKS): each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-gateway-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-gateway-config
+    literals:
+      - LOG_LEVEL=info
+      # The services behind it (the defaults, written out).
+      - PROFILE_URL=http://tailor-api-profile.prod.svc
+      - SOURCES_URL=http://tailor-api-sources.prod.svc
+      - PARSER_URL=http://tailor-api-parser.prod.svc
+      - CATALOG_URL=http://tailor-api-catalog.prod.svc
+      - TRACKER_URL=http://tailor-api-tracker.prod.svc
+      - GENERATOR_URL=http://tailor-api-generator.prod.svc
+# PLACEHOLDER digest and source-sha: the first image of tailor-api-gateway is not
+# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
+# until the summary of job "image" of the first master build puts the real one here
+# (ROLLOUT-V1); from then on the deploy PRs keep both current.
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-gateway
+    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+commonAnnotations:
+  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-gateway
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-web
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

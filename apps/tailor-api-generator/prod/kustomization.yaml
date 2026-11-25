@@ -1,0 +1,106 @@
+# tailor-api-generator (repo tailor-api-generator): matches, CVs and packs of
+# applications, through llm-gateway and tailor-tex; the CV files in R2
+# nl-files-prod. Internal until the switch gives it cv.<domain> (ROLLOUT-V1).
+# Internal (no route), database tailor_generator, RabbitMQ.
+# It calls tailor-api-catalog, tailor-api-profile, tailor-tex,
+# llm-gateway, id-api (JWKS): each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-generator-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-generator-config
+    literals:
+      - LOG_LEVEL=info
+      # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
+      - DATABASE_POOL_MAX=3
+      - CATALOG_URL=http://tailor-api-catalog.prod.svc
+      - PROFILE_URL=http://tailor-api-profile.prod.svc
+      - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
+      - TEX_URL=http://tailor-tex.prod.svc
+      - TEX_CONCURRENCY=2
+      - LLM_MATCH_MODEL=claude-sonnet-5-5
+      - LLM_MATCH_EFFORT=medium
+      - MATCH_ON_APPLICATION_CREATED=true
+      - LLM_CV_MODEL=claude-sonnet-5-5
+      - LLM_CV_EFFORT=low
+      - LLM_PACK_MODEL=claude-sonnet-5-5
+      - LLM_PACK_EFFORT=low
+      # The old tailor-api writes tailor/ too, under other ids (UUID v7): nothing
+      # collides, and its files stay where they are (ROLLOUT-V1, data migration).
+      - STORAGE_DRIVER=s3
+      - R2_BUCKET=nl-files-prod
+      - R2_PREFIX=tailor/
+      # Filled from the settings below: https://cv.<domain>.
+      - CV_PUBLIC_URL=https://cv.DOMAIN
+# PLACEHOLDER digest and source-sha: the first image of tailor-api-generator is not
+# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
+# until the summary of job "image" of the first master build puts the real one here
+# (ROLLOUT-V1); from then on the deploy PRs keep both current.
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-generator
+    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+commonAnnotations:
+  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-generator
+replacements:
+  # CV_PUBLIC_URL=https://cv.<domain>: the settings' domain.
+  - source:
+      kind: Settings
+      name: settings
+      fieldPath: domain
+    targets:
+      - select:
+          kind: ConfigMap
+          name: tailor-api-generator-config
+        fieldPaths:
+          - data.CV_PUBLIC_URL
+        options:
+          delimiter: cv.
+          index: 1
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2
+  # CVs, previews (pdftoppm) and cover letters in memory: tailor-tex needed 448 MiB
+  # for two builds; the generator holds the PDFs it stores, not the TeX run.
+  - target:
+      kind: Deployment
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            memory: 768Mi

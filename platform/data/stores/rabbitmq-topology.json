@@ -31,6 +31,51 @@
             "auto_delete": false,
             "internal": false,
             "arguments": {}
+        },
+        {
+            "name": "tailor-sources.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        },
+        {
+            "name": "tailor-parser.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        },
+        {
+            "name": "tailor-catalog.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        },
+        {
+            "name": "tailor-tracker.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
+        },
+        {
+            "name": "tailor-generator.events",
+            "vhost": "/",
+            "type": "topic",
+            "durable": true,
+            "auto_delete": false,
+            "internal": false,
+            "arguments": {}
         }
     ],
     "queues": [
@@ -225,6 +270,326 @@
                 "x-overflow": "reject-publish",
                 "x-queue-type": "quorum"
             }
+        },
+        {
+            "name": "tailor-api-parser.raw-created.dlq",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-parser.raw-created",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-parser.raw-created.dlq",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-parser.raw-created.retry.0",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-parser.raw-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 5000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-parser.raw-created.retry.1",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-parser.raw-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 30000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-parser.raw-created.retry.2",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-parser.raw-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 120000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-catalog.vacancy-parsed.dlq",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-catalog.vacancy-parsed",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-catalog.vacancy-parsed.dlq",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-catalog.vacancy-parsed.retry.0",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-catalog.vacancy-parsed",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 5000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-catalog.vacancy-parsed.retry.1",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-catalog.vacancy-parsed",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 30000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-catalog.vacancy-parsed.retry.2",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-catalog.vacancy-parsed",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 120000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.catalog-vacancies.dlq",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.catalog-vacancies",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.catalog-vacancies.dlq",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.catalog-vacancies.retry.0",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.catalog-vacancies",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 5000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.catalog-vacancies.retry.1",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.catalog-vacancies",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 30000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.catalog-vacancies.retry.2",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.catalog-vacancies",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 120000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.matches.dlq",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.matches",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.matches.dlq",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.matches.retry.0",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.matches",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 5000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.matches.retry.1",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.matches",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 30000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-tracker.matches.retry.2",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-tracker.matches",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 120000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-generator.application-created.dlq",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-generator.application-created",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-generator.application-created.dlq",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-generator.application-created.retry.0",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-generator.application-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 5000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-generator.application-created.retry.1",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-generator.application-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 30000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
+        },
+        {
+            "name": "tailor-api-generator.application-created.retry.2",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-dead-letter-exchange": "",
+                "x-dead-letter-routing-key": "tailor-api-generator.application-created",
+                "x-dead-letter-strategy": "at-least-once",
+                "x-message-ttl": 120000,
+                "x-overflow": "reject-publish",
+                "x-queue-type": "quorum"
+            }
         }
     ],
     "bindings": [
@@ -266,6 +631,54 @@
             "destination": "wallet-api.payments",
             "destination_type": "queue",
             "routing_key": "pay.payment.succeeded.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-sources.events",
+            "vhost": "/",
+            "destination": "tailor-api-parser.raw-created",
+            "destination_type": "queue",
+            "routing_key": "sources.raw.created.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-parser.events",
+            "vhost": "/",
+            "destination": "tailor-api-catalog.vacancy-parsed",
+            "destination_type": "queue",
+            "routing_key": "parser.vacancy.parsed.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-catalog.events",
+            "vhost": "/",
+            "destination": "tailor-api-tracker.catalog-vacancies",
+            "destination_type": "queue",
+            "routing_key": "catalog.vacancy.upserted.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-catalog.events",
+            "vhost": "/",
+            "destination": "tailor-api-tracker.catalog-vacancies",
+            "destination_type": "queue",
+            "routing_key": "catalog.vacancy.closed.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-generator.events",
+            "vhost": "/",
+            "destination": "tailor-api-tracker.matches",
+            "destination_type": "queue",
+            "routing_key": "generator.match.ready.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-tracker.events",
+            "vhost": "/",
+            "destination": "tailor-api-generator.application-created",
+            "destination_type": "queue",
+            "routing_key": "tracker.application.created.v1",
             "arguments": {}
         }
     ]

@@ -27,6 +27,30 @@ const CONSUMERS = [
     queue: 'wallet-api.payments',
     bindings: [['pay.events', 'pay.payment.succeeded.v1']],
   },
+  // Tailor V1: the producers are tailor-<name>, the consumers tailor-api-<name>.
+  {
+    queue: 'tailor-api-parser.raw-created',
+    bindings: [['tailor-sources.events', 'sources.raw.created.v1']],
+  },
+  {
+    queue: 'tailor-api-catalog.vacancy-parsed',
+    bindings: [['tailor-parser.events', 'parser.vacancy.parsed.v1']],
+  },
+  {
+    queue: 'tailor-api-tracker.catalog-vacancies',
+    bindings: [
+      ['tailor-catalog.events', 'catalog.vacancy.upserted.v1'],
+      ['tailor-catalog.events', 'catalog.vacancy.closed.v1'],
+    ],
+  },
+  {
+    queue: 'tailor-api-tracker.matches',
+    bindings: [['tailor-generator.events', 'generator.match.ready.v1']],
+  },
+  {
+    queue: 'tailor-api-generator.application-created',
+    bindings: [['tailor-tracker.events', 'tracker.application.created.v1']],
+  },
 ]
 
 const quorum = { 'x-queue-type': 'quorum' }

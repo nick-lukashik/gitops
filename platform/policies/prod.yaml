@@ -6,8 +6,10 @@ metadata:
   namespace: prod
 spec:
   hard:
-    requests.memory: 6Gi
-    limits.memory: 12Gi
+    # + Tailor V1: seven apis at 2 pods + 1 in a rollout (generator 256/768 MiB, the others
+    # 192/512 MiB) and their seven migrate Jobs of 128/512 MiB (docs/resources.md).
+    requests.memory: 11Gi
+    limits.memory: 27Gi
 ---
 apiVersion: v1
 kind: LimitRange
