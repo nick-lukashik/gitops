@@ -1,7 +1,7 @@
 # tailor-api-generator (repo tailor-api-generator): matches, CVs and packs of
 # applications, through llm-gateway and tailor-tex; the CV files in R2
-# nl-files-prod. Internal until the switch gives it cv.<domain> (ROLLOUT-V1).
-# Internal (no route), database tailor_generator, RabbitMQ.
+# nl-files-prod, public on cv.<domain> (taken over from tailor-api, ROLLOUT-V1).
+# Database tailor_generator, RabbitMQ.
 # It calls tailor-api-catalog, tailor-api-profile, tailor-api-parser, tailor-tex,
 # llm-gateway, id-api (JWKS): each lists it as a caller.
 apiVersion: kustomize.config.k8s.io/v1beta1
@@ -9,17 +9,20 @@ kind: Kustomization
 namespace: prod
 resources:
   - service.yaml
+  - middleware.yaml
   - tailor-api-generator-secrets.sealedsecret.yaml
 components:
   - ../../../components/service
   - ../../../components/api
-  - ../../../components/internal
+  - ../../../components/subdomain
 # Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
 # its production value as the default in the service. ACCESS_MODE stays token.
 configMapGenerator:
   - name: tailor-api-generator-config
     literals:
       - LOG_LEVEL=info
+      # Behind Traefik: the client address of the CV requests.
+      - TRUST_PROXY_HOPS=1
       # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
       - DATABASE_POOL_MAX=3
       - CATALOG_URL=http://tailor-api-catalog.prod.svc
@@ -67,6 +70,22 @@ replacements:
           delimiter: cv.
           index: 1
 patches:
+  # cv.<domain> reaches only the CV files (middleware.yaml), after the shared
+  # middlewares; /health/ready is not public there, so the smoke waits for the
+  # version on cv.<domain>/ (an empty 200 with x-app-version).
+  - target:
+      kind: IngressRoute
+    patch: |-
+      - op: add
+        path: /spec/routes/0/middlewares/-
+        value:
+          name: tailor-api-generator-cv
+      - op: replace
+        path: /metadata/annotations/nl-gitops~1smoke-paths
+        value: /
+      - op: add
+        path: /metadata/annotations/nl-gitops~1health-path
+        value: /
   # Who may call this api, one entry per caller. A caller missing here gets a
   # timeout, and only in prod: e2e runs without network policies.
   - target:

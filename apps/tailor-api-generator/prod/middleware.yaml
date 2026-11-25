@@ -1,0 +1,12 @@
+# cv.<domain>/<id>/<file> -> /api/v1/cv/<id>/<file>. Every path of the host is
+# rewritten under /api/v1/cv, so nothing else of the generator (matches, CVs of a
+# person, health, OpenAPI) is reachable from the internet; the gateway calls it
+# inside the cluster. cv.<domain>/ is an empty 200 for the smoke.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: tailor-api-generator-cv
+spec:
+  replacePathRegex:
+    regex: ^/(.*)$
+    replacement: /api/v1/cv/$1
