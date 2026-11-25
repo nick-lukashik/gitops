@@ -9,8 +9,7 @@ Services. Every folder `apps/<service>/prod` becomes Application `<service>-prod
 | `landing-web/prod` | the site on the root domain (repo `landing-web`, from `next-starter`) |
 | `id-web/prod` | the account site on `id.<domain>` (repo `id-web`) |
 | `tailor-web/prod` | Tailor on `tailor.<domain>` (repo `tailor-web`): the screens of V1, `/api` proxied to `tailor-api-gateway` |
-| `tailor-api/prod` | the old API of Tailor (repo `tailor-api`), database `tailor`, internal since the switch to V1; removed when its data migration is checked (ROLLOUT-V1) |
-| `tailor-tex/prod` | Tailor's TeX service (repo `tailor-tex`), internal, no database: CV data to a PDF. Called by tailor-api, tailor-api-profile and tailor-api-generator |
+| `tailor-tex/prod` | Tailor's TeX service (repo `tailor-tex`), internal, no database: CV data to a PDF. Called by tailor-api-profile and tailor-api-generator |
 | `tailor-api-gateway/prod` | Tailor V1: the single entry of tailor-web (repo `tailor-api-gateway`), internal, no database |
 | `tailor-api-profile/prod`, `tailor-api-sources/prod`, `tailor-api-parser/prod`, `tailor-api-catalog/prod`, `tailor-api-tracker/prod`, `tailor-api-generator/prod` | Tailor V1: one service per task (D-127), each with its database `tailor_<name>` and, but the profile, RabbitMQ; internal, two pods each. The generator serves `cv.<domain>`: its CV files only, rewritten under `/api/v1/cv` by its Middleware; the links of the old tailor-api end with the switch (D-166) |
 | `llm-gateway/prod` | the model gateway (repo `llm-gateway`), internal, database `llm`. One pod with the Codex login volume (`components/singleton`, D-105); callers listed in its folder |

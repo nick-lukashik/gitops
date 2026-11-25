@@ -65,10 +65,7 @@ patches:
         path: /spec/ingress/-
         value:
           from:
-            - podSelector:
-                matchLabels:
-                  app.kubernetes.io/name: tailor-api
-            # Tailor V1: parses; matches, CVs and packs. Their keys: LLM_CLIENTS above.
+            # Tailor: parses; matches, CVs and packs. Their keys: LLM_CLIENTS above.
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api-parser

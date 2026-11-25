@@ -51,13 +51,10 @@ patches:
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: wallet-api
-            # Tailor: the site reads /me and refreshes the session, the api reads the JWKS.
+            # Tailor: the site reads /me and refreshes the session.
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-web
-            - podSelector:
-                matchLabels:
-                  app.kubernetes.io/name: tailor-api
             # Tailor V1: each service reads the JWKS to check access tokens.
             - podSelector:
                 matchLabels:
