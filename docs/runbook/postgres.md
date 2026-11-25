@@ -1,6 +1,6 @@
 # Postgres
 
-One CloudNativePG cluster `pg` in namespace `data` (`platform/data/stores/postgres.yaml`): one instance, a database and an owner role per api (`id`, `notifications`, `wallet`, `pay`, `tailor`, `llm`). The services reach it at `pg-rw.data.svc:5432` with the URL of their `<service>-secrets`.
+One CloudNativePG cluster `pg` in namespace `data` (`platform/data/stores/postgres.yaml`): one instance, a database and an owner role per api (`id`, `notifications`, `wallet`, `pay`, `tailor`, `llm`, and for Tailor V1 `tailor_profile`, `tailor_sources`, `tailor_parser`, `tailor_catalog`, `tailor_tracker`, `tailor_generator`). The services reach it at `pg-rw.data.svc:5432` with the URL of their `<service>-secrets`.
 
 ## Look
 
