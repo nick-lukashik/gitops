@@ -15,14 +15,15 @@ components:
   - ../../../components/singleton
 # Non-secret runtime env. The clients' key hashes are not secrets: the keys
 # are sealed in each client's own secrets (scripts/client-key.mjs of llm-gateway).
-# Tailor V1 adds tailor-api-parser and tailor-api-generator to LLM_CLIENTS with
-# the hashes of their keys, in the PR that seals the keys (ROLLOUT-V1).
+# Tailor V1: tailor-api-parser and tailor-api-generator, their keys made and sealed
+# by infra scripts/seal-tailor-v1.sh, which writes their hashes here (placeholder
+# keySha256 feedface... until then).
 configMapGenerator:
   - name: llm-gateway-config
     literals:
       - LOG_LEVEL=info
       - DATABASE_POOL_MAX=5
-      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false}]'
+      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false},{"name":"tailor-api-parser","keySha256":"feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface","models":["*"],"admin":false},{"name":"tailor-api-generator","keySha256":"feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface","models":["*"],"admin":false}]'
 images:
   - name: ghcr.io/nick-lukashik/llm-gateway
     digest: sha256:c057e55d2c97230abcebab02ada9dde28d7bcd3c3c40df945d59fca09aabbd19

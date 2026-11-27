@@ -151,19 +151,22 @@ A value from Bitwarden that joins an existing `<service>-secrets` (Google, Resen
 
 ## Tailor V1
 
-The seven `tailor-api-*` services, their six databases and five RabbitMQ users come in one PR. `infra` `scripts/seal-tailor-v1.sh` (run by the owner, after `bwu`, from `infra` with `gitops` next to it) generates every password and service token once and seals each into both of its places, so no value is written anywhere in the clear and none is stored: to change one, run it again for everything (`--only <service>` is not offered on purpose: the tokens are shared).
+The seven `tailor-api-*` services, their six databases and five RabbitMQ users come in one PR. `infra` `scripts/seal-tailor-v1.sh` (run by the owner, after `bwu`, from `infra` with `gitops` next to it) generates every password, service token and model gateway key once and seals each into all of its places, so no value is written anywhere in the clear and none is stored: to change one, run it again for everything (`--only <service>` is not offered on purpose: the tokens are shared).
 
 | Value | Generated | Sealed into |
 |---|---|---|
 | password of role `tailor_<name>` (six) | random | `pg-tailor-<name>` (`data`, `platform/data/stores/tailor.sealedsecret.yaml`) and `DATABASE_URL` of `tailor-api-<name>-secrets` |
 | password of RabbitMQ user `tailor-api-<name>` (sources, parser, catalog, tracker, generator) | random | its SHA-256 hash in `rabbitmq-tailor-users` (`tailor-users.json`) and `RABBITMQ_URL` of the service |
 | internal token of sources | random | `INTERNAL_API_TOKEN` of sources, `SOURCES_TOKEN` of gateway and parser |
-| internal token of catalog | random | `INTERNAL_API_TOKEN` of catalog, `CATALOG_TOKEN` of tracker and generator |
+| internal token of parser | random | `INTERNAL_API_TOKEN` of parser, `PARSER_TOKEN` of gateway, catalog and generator |
+| internal token of catalog | random | `INTERNAL_API_TOKEN` of catalog, `CATALOG_TOKEN` of tracker, parser and generator |
 | internal token of profile | random | `INTERNAL_API_TOKEN` of profile, `PROFILE_TOKEN` of generator |
+| internal token of generator | random | `INTERNAL_API_TOKEN` of generator, `GENERATOR_TOKEN` of gateway |
+| model gateway key of parser and of generator | random, as `scripts/client-key.mjs` of `llm-gateway` makes it | `LLM_GATEWAY_KEY` of the service; its SHA-256 (not a secret) replaces the placeholder `keySha256` of its entry in `LLM_CLIENTS` of `apps/llm-gateway/prod` |
 | token of tailor-tex | Bitwarden `tailor-tex-secrets` (`INTERNAL_API_TOKEN=` line) | `TEX_TOKEN` of profile and generator |
 | R2 key of `nl-files-prod` | Bitwarden `r2-files-prod` | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` of generator |
 
-`LLM_GATEWAY_KEY` of parser and generator is made by the owner with `scripts/client-key.mjs` of `llm-gateway`, as for `tailor-api`, merged into their secrets with `kubeseal --merge-into`; its hash goes to `LLM_CLIENTS` of `apps/llm-gateway/prod` in the same PR. Until all of it is sealed, `make placeholders` fails.
+Until every value is sealed and every hash is in, `make placeholders` fails (an empty SealedSecret, the placeholder digest `sha256:feedface…` or the placeholder key hash `feedface…`).
 
 ## Service secrets
 
