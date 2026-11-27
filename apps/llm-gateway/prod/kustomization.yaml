@@ -15,12 +15,14 @@ components:
   - ../../../components/singleton
 # Non-secret runtime env. The clients' key hashes are not secrets: the keys
 # are sealed in each client's own secrets (scripts/client-key.mjs of llm-gateway).
+# tailor-stand: the local Tailor stand's tests against this gateway (D-171); its
+# key stays on the owner's Mac.
 configMapGenerator:
   - name: llm-gateway-config
     literals:
       - LOG_LEVEL=info
       - DATABASE_POOL_MAX=5
-      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false}]'
+      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false},{"name":"tailor-stand","keySha256":"189f0bb0775a89b1457df427b1f649c821f534b0d38478c20a0cc04c27ea3273","models":["claude-sonnet-5-5","claude-haiku-5-5"],"admin":false,"dailyTokens":300000}]'
 images:
   - name: ghcr.io/nick-lukashik/llm-gateway
     digest: sha256:c057e55d2c97230abcebab02ada9dde28d7bcd3c3c40df945d59fca09aabbd19
