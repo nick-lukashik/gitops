@@ -22,11 +22,15 @@ configMapGenerator:
       # Filled from the route below: https://id.<domain>.
       - ID_URL=https://id.HOST
       - SITE_URL=https://HOST
+# PLACEHOLDER digest and source-sha: the first build of the new tailor-web (Tailor
+# V1). Its deploy PR from the bot is closed unmerged and its digest and SHA go here,
+# so API_URL and the image change in one merge (ROLLOUT-V1); make placeholders
+# fails until then.
 images:
   - name: ghcr.io/nick-lukashik/tailor-web
-    digest: sha256:998b57dfdc480b2b7fb2610f8b9779c34431b319e98ddd6624a13958ea5707f4
+    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
 commonAnnotations:
-  nick-lukashik.com/source-sha: "0ae609b60dd48863340fd806f4f5ea0f8debc677"
+  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-web
 replacements:
   # ID_URL=https://id.<domain>: the settings' domain.
