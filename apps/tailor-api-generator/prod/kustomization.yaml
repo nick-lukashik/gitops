@@ -2,7 +2,7 @@
 # applications, through llm-gateway and tailor-tex; the CV files in R2
 # nl-files-prod. Internal until the switch gives it cv.<domain> (ROLLOUT-V1).
 # Internal (no route), database tailor_generator, RabbitMQ.
-# It calls tailor-api-catalog, tailor-api-profile, tailor-tex,
+# It calls tailor-api-catalog, tailor-api-profile, tailor-api-parser, tailor-tex,
 # llm-gateway, id-api (JWKS): each lists it as a caller.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -24,6 +24,8 @@ configMapGenerator:
       - DATABASE_POOL_MAX=3
       - CATALOG_URL=http://tailor-api-catalog.prod.svc
       - PROFILE_URL=http://tailor-api-profile.prod.svc
+      # The technology families (D-164).
+      - PARSER_URL=http://tailor-api-parser.prod.svc
       - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
       - TEX_URL=http://tailor-tex.prod.svc
       - TEX_CONCURRENCY=2

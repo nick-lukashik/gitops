@@ -1,7 +1,8 @@
 # tailor-api-parser (repo tailor-api-parser): a raw item to a vacancy in the
 # unified format, through llm-gateway (D-132).
 # Internal (no route), database tailor_parser, RabbitMQ.
-# It calls tailor-api-sources, llm-gateway, id-api (JWKS): each lists it as a caller.
+# It calls tailor-api-sources, tailor-api-catalog, llm-gateway, id-api (JWKS):
+# each lists it as a caller.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: prod
@@ -21,6 +22,8 @@ configMapGenerator:
       # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
       - DATABASE_POOL_MAX=3
       - SOURCES_URL=http://tailor-api-sources.prod.svc
+      # Which raw item a vacancy came from, for its reparse (D-175).
+      - CATALOG_URL=http://tailor-api-catalog.prod.svc
       - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
       - LLM_PARSE_MODEL=claude-sonnet-5-5
       - LLM_PARSE_EFFORT=low
@@ -48,6 +51,13 @@ patches:
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api-gateway
+            # The technology families (D-164) and the parse versions (D-175).
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-catalog
           ports:
             - port: http
   # Two pods and no more (D-128): one person's traffic; the node's memory and
