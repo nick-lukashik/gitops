@@ -4,16 +4,19 @@ SHELL := bash
 .SHELLFLAGS := -euo pipefail -c
 .DEFAULT_GOAL := verify
 
-.PHONY: verify render static secrets domain destinations kustomize helm images apps netpol kubeconform rules alertmanager alloy rabbitmq shell clean
+.PHONY: verify render static secrets placeholders domain destinations kustomize helm images apps netpol kubeconform rules alertmanager alloy rabbitmq shell clean
 
 verify: static render images apps netpol kubeconform rules alertmanager alloy rabbitmq ## all checks
 
-static: secrets domain destinations shell ## checks on files in git
+static: secrets placeholders domain destinations shell ## checks on files in git
 
 render: kustomize helm ## render manifests into .cache/render
 
 secrets: ## no plain Secret with data
 	scripts/check-plain-secrets.sh
+
+placeholders: ## no unsealed SealedSecret or placeholder digest (ALLOW_PLACEHOLDERS=1 on a rollout branch)
+	scripts/check-placeholders.sh
 
 domain: ## the domain only in components/settings/settings.yaml
 	scripts/check-domain.sh
