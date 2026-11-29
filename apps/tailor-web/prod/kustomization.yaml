@@ -1,6 +1,6 @@
-# Tailor (repo tailor-web) on tailor.<domain>: the applications from tailor-api
-# through the /api proxy, signed in through id (the shared session cookie of
-# the domain, SESSION_SECRET from web-session via components/web).
+# Tailor (repo tailor-web) on tailor.<domain>: the screens of Tailor V1 through
+# the /api proxy to tailor-api-gateway, signed in through id (the shared session
+# cookie of the domain, SESSION_SECRET from web-session via components/web).
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: prod
@@ -15,18 +15,16 @@ configMapGenerator:
   - name: tailor-web-config
     literals:
       - LOG_LEVEL=info
-      - API_URL=http://tailor-api.prod.svc
+      - API_URL=http://tailor-api-gateway.prod.svc
       - ID_API_URL=http://id-api.prod.svc
       # Filled from the route below: https://id.<domain>.
       - ID_URL=https://id.HOST
-      # Filled from the settings and the route below: the domain lives only in components/settings.
-      - CV_URL=https://cv.DOMAIN
       - SITE_URL=https://HOST
 images:
   - name: ghcr.io/nick-lukashik/tailor-web
-    digest: sha256:998b57dfdc480b2b7fb2610f8b9779c34431b319e98ddd6624a13958ea5707f4
+    digest: sha256:251f313b4d8b750b978d1338aa54810de8de96ef7fabd9c6e023a521f45ca0ec
 commonAnnotations:
-  nick-lukashik.com/source-sha: "0ae609b60dd48863340fd806f4f5ea0f8debc677"
+  nick-lukashik.com/source-sha: "962db4331b24b1932eedff86d41311c09bb94fb4"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-web
 replacements:
   # ID_URL=https://id.<domain>: the settings' domain.
@@ -56,24 +54,10 @@ replacements:
         options:
           delimiter: //
           index: 1
-  # CV_URL=https://cv.<domain>: the host of tailor-api's route.
-  - source:
-      kind: Settings
-      name: settings
-      fieldPath: domain
-    targets:
-      - select:
-          kind: ConfigMap
-          name: tailor-web-config
-        fieldPaths:
-          - data.CV_URL
-        options:
-          delimiter: cv.
-          index: 1
 patches:
   # robots.txt: every page and the whole API need a signed-in person with role
   # tailor (D-113), the rest go to the landing, and the smoke check has no session.
-  # tailor-api keeps its own smoke on the public CV route.
+  # tailor-api-generator keeps its own smoke on cv.<domain>.
   - target:
       kind: IngressRoute
     patch: |-

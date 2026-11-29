@@ -7,13 +7,3 @@ metadata:
     config.kubernetes.io/local-config: "true"
 data:
   name: tailor-api
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: route
-  annotations:
-    config.kubernetes.io/local-config: "true"
-data:
-  # The CV files: cv.<domain>/<application id>/<Name-Role-CV>.pdf. Only that is public (middleware.yaml).
-  subdomain: cv
