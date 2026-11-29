@@ -151,7 +151,7 @@ A value from Bitwarden that joins an existing `<service>-secrets` (Google, Resen
 
 ## Tailor V1
 
-The seven `tailor-api-*` services, their six databases and five RabbitMQ users come in one PR. `infra` `scripts/seal-tailor-v1.sh` (run from `infra` with `gitops` next to it and the owner's kubeconfig, before the old tailor-api is switched off) generates every password, service token and model gateway key once and seals each into all of its places, so no value is written anywhere in the clear and none is stored: to change one, run it again for everything (`--only <service>` is not offered on purpose: the tokens are shared).
+The seven `tailor-api-*` services, their six databases and five RabbitMQ users come in one PR. `infra` `scripts/seal-tailor-v1.sh` (run from `infra` with `gitops` next to it and the owner's kubeconfig) generates every password, service token and model gateway key once and seals each into all of its places, so no value is written anywhere in the clear and none is stored: to change one, run it again for everything (`--only <service>` is not offered on purpose: the tokens are shared).
 
 | Value | Generated | Sealed into |
 |---|---|---|
@@ -164,7 +164,7 @@ The seven `tailor-api-*` services, their six databases and five RabbitMQ users c
 | internal token of generator | random | `INTERNAL_API_TOKEN` of generator, `GENERATOR_TOKEN` of gateway |
 | model gateway key of parser and of generator | random, as `scripts/client-key.mjs` of `llm-gateway` makes it | `LLM_GATEWAY_KEY` of the service; its SHA-256 (not a secret) replaces the placeholder `keySha256` of its entry in `LLM_CLIENTS` of `apps/llm-gateway/prod` |
 | token of tailor-tex | the cluster: `INTERNAL_API_TOKEN` of `prod/tailor-tex-secrets` (sealed in one pipe on 08.11, stored nowhere else) | `TEX_TOKEN` of profile and generator |
-| R2 key of `nl-files-prod` | the cluster: `R2_*` of `prod/tailor-api-secrets` (the old tailor-api) | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` of generator |
+| R2 key of `nl-files-prod` | the cluster: `R2_*` of `prod/tailor-api-generator-secrets` (the old tailor-api's before it was removed) | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` of generator |
 
 Until every value is sealed and every hash is in, `make placeholders` fails (an empty SealedSecret, the placeholder digest `sha256:feedface…` or the placeholder key hash `feedface…`).
 
