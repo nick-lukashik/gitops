@@ -1,7 +1,6 @@
 # Tailor TeX (repo tailor-tex): CV data to a PDF through XeLaTeX (D-96).
-# Internal: tailor-api, tailor-api-profile and tailor-api-generator call it,
-# with INTERNAL_API_TOKEN (the same value is TAILOR_TEX_TOKEN in
-# tailor-api-secrets and TEX_TOKEN in the secrets of the other two). No database: the migrate Job of
+# Internal: tailor-api-profile and tailor-api-generator call it, with
+# INTERNAL_API_TOKEN (the same value is TEX_TOKEN in their secrets). No database: the migrate Job of
 # components/api runs a no-op.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -50,10 +49,6 @@ patches:
         path: /spec/ingress/-
         value:
           from:
-            - podSelector:
-                matchLabels:
-                  app.kubernetes.io/name: tailor-api
-            # Tailor V1: the master CV and the CVs of applications.
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api-profile

@@ -1,9 +1,0 @@
-# Local config for the components; never deployed.
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: service
-  annotations:
-    config.kubernetes.io/local-config: "true"
-data:
-  name: tailor-api
