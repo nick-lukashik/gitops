@@ -590,6 +590,18 @@
                 "x-overflow": "reject-publish",
                 "x-queue-type": "quorum"
             }
+        },
+        {
+            "name": "tailor.unconsumed",
+            "vhost": "/",
+            "durable": true,
+            "auto_delete": false,
+            "arguments": {
+                "x-queue-type": "quorum",
+                "x-max-length": 10000,
+                "x-overflow": "drop-head",
+                "x-message-ttl": 604800000
+            }
         }
     ],
     "bindings": [
@@ -679,6 +691,46 @@
             "destination": "tailor-api-generator.application-created",
             "destination_type": "queue",
             "routing_key": "tracker.application.created.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-tracker.events",
+            "vhost": "/",
+            "destination": "tailor.unconsumed",
+            "destination_type": "queue",
+            "routing_key": "tracker.application.status-changed.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-generator.events",
+            "vhost": "/",
+            "destination": "tailor.unconsumed",
+            "destination_type": "queue",
+            "routing_key": "generator.cv.ready.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-generator.events",
+            "vhost": "/",
+            "destination": "tailor.unconsumed",
+            "destination_type": "queue",
+            "routing_key": "generator.cv.failed.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-generator.events",
+            "vhost": "/",
+            "destination": "tailor.unconsumed",
+            "destination_type": "queue",
+            "routing_key": "generator.pack.ready.v1",
+            "arguments": {}
+        },
+        {
+            "source": "tailor-generator.events",
+            "vhost": "/",
+            "destination": "tailor.unconsumed",
+            "destination_type": "queue",
+            "routing_key": "generator.pack.failed.v1",
             "arguments": {}
         }
     ]
