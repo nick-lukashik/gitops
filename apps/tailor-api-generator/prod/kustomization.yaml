@@ -34,9 +34,10 @@ configMapGenerator:
       - TEX_CONCURRENCY=2
       - LLM_MATCH_MODEL=claude-sonnet-5-5
       - LLM_MATCH_EFFORT=medium
-      # Off for the first imports (D-156): ~250 imported applications would each start a
-      # model call. A small PR turns it on once the imports are done (ROLLOUT-V1).
-      - MATCH_ON_APPLICATION_CREATED=false
+      # A new application with a vacancy is matched at once (on since the imports are done,
+      # D-156), and a succeeded match of an application starts its first CV (owner, 29.11).
+      - MATCH_ON_APPLICATION_CREATED=true
+      - CV_ON_APPLICATION_MATCH=true
       - LLM_CV_MODEL=claude-sonnet-5-5
       - LLM_CV_EFFORT=low
       - LLM_PACK_MODEL=claude-sonnet-5-5
