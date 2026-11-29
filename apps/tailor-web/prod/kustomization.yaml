@@ -1,8 +1,6 @@
 # Tailor (repo tailor-web) on tailor.<domain>: the screens of Tailor V1 through
 # the /api proxy to tailor-api-gateway, signed in through id (the shared session
 # cookie of the domain, SESSION_SECRET from web-session via components/web).
-# The API_URL below goes in with the digest of the first new tailor-web build
-# (ROLLOUT-V1): the old site talks to tailor-api, the new one to the gateway.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: prod
@@ -22,15 +20,11 @@ configMapGenerator:
       # Filled from the route below: https://id.<domain>.
       - ID_URL=https://id.HOST
       - SITE_URL=https://HOST
-# PLACEHOLDER digest and source-sha: the first build of the new tailor-web (Tailor
-# V1). Its deploy PR from the bot is closed unmerged and its digest and SHA go here,
-# so API_URL and the image change in one merge (ROLLOUT-V1); make placeholders
-# fails until then.
 images:
   - name: ghcr.io/nick-lukashik/tailor-web
-    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+    digest: sha256:251f313b4d8b750b978d1338aa54810de8de96ef7fabd9c6e023a521f45ca0ec
 commonAnnotations:
-  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-sha: "962db4331b24b1932eedff86d41311c09bb94fb4"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-web
 replacements:
   # ID_URL=https://id.<domain>: the settings' domain.
