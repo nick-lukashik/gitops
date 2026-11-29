@@ -193,7 +193,7 @@ kubectl -n data exec rabbitmq-0 -- rabbitmqctl list_bindings source_name routing
 kubectl -n prod logs deploy/<producer> --tail=100 | grep -i unroutable
 ```
 
-Find the routing key from the log in the bindings. A key that is missing means a new event or queue reached the service without the file: add it in a PR (the rule in [AGENTS.md](../../AGENTS.md)), and merging restarts the broker with it. To stop the alert before that, deploy the consumer: it declares its own queues and bindings when it starts.
+Find the routing key from the log in the bindings. An event nobody consumes yet belongs to the parking queue `tailor.unconsumed` (`PARKING`, AGENTS.md). A key that is missing means a new event or queue reached the service without the file: add it in a PR (the rule in [AGENTS.md](../../AGENTS.md)), and merging restarts the broker with it. To stop the alert before that, deploy the consumer: it declares its own queues and bindings when it starts.
 
 ### ServiceEventsDeadLettered
 

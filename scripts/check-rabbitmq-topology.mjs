@@ -53,6 +53,23 @@ const CONSUMERS = [
   },
 ]
 
+/**
+ * Public events no service consumes yet. They are bound to one parking queue so a mandatory publish
+ * is routed (no OutboxEventsUnroutable); it keeps the newest 10,000 for 7 days and nothing reads it.
+ * When a service starts consuming one, its binding moves to CONSUMERS.
+ */
+const PARKING = {
+  queue: 'tailor.unconsumed',
+  arguments: { 'x-queue-type': 'quorum', 'x-max-length': 10000, 'x-overflow': 'drop-head', 'x-message-ttl': 604800000 },
+  bindings: [
+    ['tailor-tracker.events', 'tracker.application.status-changed.v1'],
+    ['tailor-generator.events', 'generator.cv.ready.v1'],
+    ['tailor-generator.events', 'generator.cv.failed.v1'],
+    ['tailor-generator.events', 'generator.pack.ready.v1'],
+    ['tailor-generator.events', 'generator.pack.failed.v1'],
+  ],
+}
+
 const quorum = { 'x-queue-type': 'quorum' }
 const atLeastOnce = deadLetterRoutingKey => ({
   ...quorum,
@@ -85,7 +102,10 @@ function checkFile(dir) {
     .map(file => JSON.parse(readFileSync(join(dir, file), 'utf8')))
     .find(definitions => definitions.queues)
   if (!topology) fail(`no queues in the definitions of ${dir}`)
-  const expected = CONSUMERS.flatMap(({ queue }) => declarations(queue))
+  const expected = [
+    ...CONSUMERS.flatMap(({ queue }) => declarations(queue)),
+    { name: PARKING.queue, arguments: PARKING.arguments },
+  ]
   const lines = (name, args) => `${name} ${canonical(args)}`
   const want = expected.map(queue => lines(queue.name, queue.arguments)).sort()
   const have = topology.queues.map(queue => lines(queue.name, queue.arguments)).sort()
@@ -94,9 +114,9 @@ function checkFile(dir) {
   for (const queue of topology.queues)
     if (queue.durable !== true || queue.auto_delete !== false || queue.vhost !== '/')
       fail(`the queue ${queue.name} must be durable, not auto-delete, in vhost /`)
-  const wantBindings = CONSUMERS.flatMap(({ queue, bindings }) =>
-    bindings.map(([exchange, key]) => `${exchange} ${key} ${queue}`),
-  ).sort()
+  const wantBindings = [...CONSUMERS, PARKING]
+    .flatMap(({ queue, bindings }) => bindings.map(([exchange, key]) => `${exchange} ${key} ${queue}`))
+    .sort()
   const haveBindings = topology.bindings.map(b => `${b.source} ${b.routing_key} ${b.destination}`).sort()
   if (wantBindings.join() !== haveBindings.join())
     fail(`bindings differ\nwant ${wantBindings.join('\n     ')}\nhave ${haveBindings.join('\n     ')}`)
@@ -106,7 +126,7 @@ async function publish(connection) {
   const channel = await connection.createConfirmChannel()
   const returned = []
   channel.on('return', message => returned.push(message.fields.routingKey))
-  const events = new Set(CONSUMERS.flatMap(({ bindings }) => bindings.map(binding => binding.join(' '))))
+  const events = new Set([...CONSUMERS, PARKING].flatMap(({ bindings }) => bindings.map(binding => binding.join(' '))))
   for (const event of events) {
     const [exchange, routingKey] = event.split(' ')
     channel.publish(exchange, routingKey, Buffer.from('{}'), { mandatory: true, persistent: true })
