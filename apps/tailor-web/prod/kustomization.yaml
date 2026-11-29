@@ -24,9 +24,9 @@ configMapGenerator:
       - SITE_URL=https://HOST
 images:
   - name: ghcr.io/nick-lukashik/tailor-web
-    digest: sha256:998b57dfdc480b2b7fb2610f8b9779c34431b319e98ddd6624a13958ea5707f4
+    digest: sha256:a4319ace11ee381ab4ef1b93a72729162f064a2f327e0ae82124d6a37f4d7148
 commonAnnotations:
-  nick-lukashik.com/source-sha: "0ae609b60dd48863340fd806f4f5ea0f8debc677"
+  nick-lukashik.com/source-sha: "a8aaadd432dbd5008ce5fd592e81347554aba86a"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-web
 replacements:
   # ID_URL=https://id.<domain>: the settings' domain.
