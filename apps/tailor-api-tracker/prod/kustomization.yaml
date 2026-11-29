@@ -21,15 +21,11 @@ configMapGenerator:
       # 2 pods + 1 in a rollout x 3 connections.
       - DATABASE_POOL_MAX=3
       - CATALOG_URL=http://tailor-api-catalog.prod.svc
-# PLACEHOLDER digest and source-sha: the first image of tailor-api-tracker is not
-# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
-# until the summary of job "image" of the first master build puts the real one here
-# (ROLLOUT-V1); from then on the deploy PRs keep both current.
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-tracker
-    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+    digest: sha256:c4f27472ba3eb9c4b42c7a1514807d1f14392880ab993c92df4f0ed4ac3d78ce
 commonAnnotations:
-  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-sha: "fbf398868e5f596aa51095fd1af35de58ad117e9"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-tracker
 patches:
   # Who may call this api, one entry per caller. A caller missing here gets a

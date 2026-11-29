@@ -27,15 +27,11 @@ configMapGenerator:
       - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
       - LLM_PARSE_MODEL=claude-sonnet-5-5
       - LLM_PARSE_EFFORT=low
-# PLACEHOLDER digest and source-sha: the first image of tailor-api-parser is not
-# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
-# until the summary of job "image" of the first master build puts the real one here
-# (ROLLOUT-V1); from then on the deploy PRs keep both current.
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-parser
-    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+    digest: sha256:0ac36f78fad0cc8776e0a3cfc3c9fdc37e594132483687da1f82e1369e1799e6
 commonAnnotations:
-  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-sha: "04c1171ac7e8ec2c42f472bb7b23abde70a47772"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-parser
 patches:
   # Who may call this api, one entry per caller. A caller missing here gets a

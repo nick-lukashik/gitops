@@ -20,15 +20,11 @@ configMapGenerator:
       - LOG_LEVEL=info
       # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
       - DATABASE_POOL_MAX=3
-# PLACEHOLDER digest and source-sha: the first image of tailor-api-sources is not
-# built yet. scripts/check-images.sh fails on this digest, so CI blocks the merge
-# until the summary of job "image" of the first master build puts the real one here
-# (ROLLOUT-V1); from then on the deploy PRs keep both current.
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-sources
-    digest: sha256:feedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedfacefeedface
+    digest: sha256:32721c991aff1418d8ee5f14d86dc6ed89b95f8688af009a4577a0878ab56f07
 commonAnnotations:
-  nick-lukashik.com/source-sha: "feedfacefeedfacefeedfacefeedfacefeedface"
+  nick-lukashik.com/source-sha: "a176dc8ea73fda72f9fde1e0d4dd53d75bb2d623"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-sources
 patches:
   # Who may call this api, one entry per caller. A caller missing here gets a
