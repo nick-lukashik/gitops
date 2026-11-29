@@ -1,0 +1,55 @@
+# tailor-api-sources (repo tailor-api-sources): where vacancies come from: intakes,
+# raw items as they came, reading links (job board APIs and pages, on 443).
+# Internal (no route), database tailor_sources, RabbitMQ.
+# It calls id-api (JWKS): each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-sources-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-sources-config
+    literals:
+      - LOG_LEVEL=info
+      # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
+      - DATABASE_POOL_MAX=3
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-sources
+    digest: sha256:32721c991aff1418d8ee5f14d86dc6ed89b95f8688af009a4577a0878ab56f07
+commonAnnotations:
+  nick-lukashik.com/source-sha: "a176dc8ea73fda72f9fde1e0d4dd53d75bb2d623"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-sources
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-parser
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

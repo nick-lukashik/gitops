@@ -1,0 +1,66 @@
+# tailor-api-parser (repo tailor-api-parser): a raw item to a vacancy in the
+# unified format, through llm-gateway (D-132).
+# Internal (no route), database tailor_parser, RabbitMQ.
+# It calls tailor-api-sources, tailor-api-catalog, llm-gateway, id-api (JWKS):
+# each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-parser-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-parser-config
+    literals:
+      - LOG_LEVEL=info
+      # 2 pods + 1 in a rollout x (3 + 4 of pg-boss) connections.
+      - DATABASE_POOL_MAX=3
+      - SOURCES_URL=http://tailor-api-sources.prod.svc
+      # Which raw item a vacancy came from, for its reparse (D-175).
+      - CATALOG_URL=http://tailor-api-catalog.prod.svc
+      - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
+      - LLM_PARSE_MODEL=claude-sonnet-5-5
+      - LLM_PARSE_EFFORT=low
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-parser
+    digest: sha256:0ac36f78fad0cc8776e0a3cfc3c9fdc37e594132483687da1f82e1369e1799e6
+commonAnnotations:
+  nick-lukashik.com/source-sha: "04c1171ac7e8ec2c42f472bb7b23abde70a47772"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-parser
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+            # The technology families (D-164) and the parse versions (D-175).
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-catalog
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

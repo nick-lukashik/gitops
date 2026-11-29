@@ -45,11 +45,44 @@ spec:
         login: true
         passwordSecret:
           name: pg-llm
+      # Tailor V1: one role and database per service that owns data (D-127).
+      - name: tailor_profile
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-profile
+      - name: tailor_sources
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-sources
+      - name: tailor_parser
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-parser
+      - name: tailor_catalog
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-catalog
+      - name: tailor_tracker
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-tracker
+      - name: tailor_generator
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-tailor-generator
   postgresql:
     parameters:
-      # 5 apis x 4 replicas x 5 connections (DATABASE_POOL_MAX) = 100, llm-gateway 1 x 5, plus the
-      # migrate Jobs and the operator. PgBouncer (CNPG Pooler) when this is tight.
-      max_connections: "200"
+      # 5 apis x 4 replicas x 5 connections (DATABASE_POOL_MAX) = 100, llm-gateway 1 x 5; the six
+      # tailor-api-* services at 2 pods + 1 in a rollout x 3, plus 4 of pg-boss in sources, parser
+      # and generator: 3 x 3 x 3 + 3 x 3 x 7 = 90; the migrate Jobs and the operator about 20.
+      # 215 at most; 260 leaves room. PgBouncer (CNPG Pooler) when this is tight.
+      max_connections: "260"
       shared_buffers: 128MB
       work_mem: 4MB
       log_min_duration_statement: "1000"
@@ -117,6 +150,66 @@ spec:
     name: pg
   name: llm
   owner: llm
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-profile
+spec:
+  cluster:
+    name: pg
+  name: tailor_profile
+  owner: tailor_profile
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-sources
+spec:
+  cluster:
+    name: pg
+  name: tailor_sources
+  owner: tailor_sources
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-parser
+spec:
+  cluster:
+    name: pg
+  name: tailor_parser
+  owner: tailor_parser
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-catalog
+spec:
+  cluster:
+    name: pg
+  name: tailor_catalog
+  owner: tailor_catalog
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-tracker
+spec:
+  cluster:
+    name: pg
+  name: tailor_tracker
+  owner: tailor_tracker
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: tailor-generator
+spec:
+  cluster:
+    name: pg
+  name: tailor_generator
+  owner: tailor_generator
 ---
 # R2 through the S3 API. The endpoint carries the account ID, so it comes from
 # the sealed pg-r2 like the key; R2 needs the checksums only when required.

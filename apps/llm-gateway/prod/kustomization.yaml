@@ -15,12 +15,14 @@ components:
   - ../../../components/singleton
 # Non-secret runtime env. The clients' key hashes are not secrets: the keys
 # are sealed in each client's own secrets (scripts/client-key.mjs of llm-gateway).
+# Tailor V1: tailor-api-parser and tailor-api-generator, their keys made and sealed
+# by infra scripts/seal-tailor-v1.sh, which wrote their hashes here.
 configMapGenerator:
   - name: llm-gateway-config
     literals:
       - LOG_LEVEL=info
       - DATABASE_POOL_MAX=5
-      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false}]'
+      - 'LLM_CLIENTS=[{"name":"tailor-api","keySha256":"eb290c3831c88298e48d17101d10813386a6158072c04b1dbd35b8c3fd394665","models":["*"],"admin":false},{"name":"tailor-api-parser","keySha256":"2d6083e9baddf740bdb710fa82fde77acaf8c3ccefa438d01e439e80280f0ced","models":["*"],"admin":false},{"name":"tailor-api-generator","keySha256":"18aa332c24136d555f0be03f4a013f399687d6027b708d1bdb5ccbe8b4e07692","models":["*"],"admin":false}]'
 images:
   - name: ghcr.io/nick-lukashik/llm-gateway
     digest: sha256:c057e55d2c97230abcebab02ada9dde28d7bcd3c3c40df945d59fca09aabbd19
@@ -66,5 +68,12 @@ patches:
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api
+            # Tailor V1: parses; matches, CVs and packs. Their keys: LLM_CLIENTS above.
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-parser
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
           ports:
             - port: http

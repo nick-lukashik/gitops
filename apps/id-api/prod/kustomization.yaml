@@ -58,5 +58,27 @@ patches:
             - podSelector:
                 matchLabels:
                   app.kubernetes.io/name: tailor-api
+            # Tailor V1: each service reads the JWKS to check access tokens.
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-profile
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-sources
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-parser
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-catalog
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-tracker
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
           ports:
             - port: http

@@ -1,0 +1,64 @@
+# tailor-api-catalog (repo tailor-api-catalog): the base of vacancies: one per
+# posting, soft duplicates, search.
+# Internal (no route), database tailor_catalog, RabbitMQ.
+# It calls tailor-api-parser, id-api (JWKS): each lists it as a caller.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: prod
+resources:
+  - service.yaml
+  - tailor-api-catalog-secrets.sealedsecret.yaml
+components:
+  - ../../../components/service
+  - ../../../components/api
+  - ../../../components/internal
+# Non-secret runtime env of the pods and the migrate Job (envFrom); the rest has
+# its production value as the default in the service. ACCESS_MODE stays token.
+configMapGenerator:
+  - name: tailor-api-catalog-config
+    literals:
+      - LOG_LEVEL=info
+      # 2 pods + 1 in a rollout x 3 connections.
+      - DATABASE_POOL_MAX=3
+      # The parser's current versions: an older parse is stale (D-175).
+      - PARSER_URL=http://tailor-api-parser.prod.svc
+images:
+  - name: ghcr.io/nick-lukashik/tailor-api-catalog
+    digest: sha256:f197bfa65176212aa77a3e5ea0d3125793b1aa3d676498aa145cce63f688ca80
+commonAnnotations:
+  nick-lukashik.com/source-sha: "870a6cc9f8ae09e0562ba6b801097cd3245d4315"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-catalog
+patches:
+  # Who may call this api, one entry per caller. A caller missing here gets a
+  # timeout, and only in prod: e2e runs without network policies.
+  - target:
+      kind: NetworkPolicy
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: add
+        path: /spec/ingress/-
+        value:
+          from:
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-gateway
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-tracker
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-generator
+            # Which raw item a vacancy came from, for its reparse (D-175).
+            - podSelector:
+                matchLabels:
+                  app.kubernetes.io/name: tailor-api-parser
+          ports:
+            - port: http
+  # Two pods and no more (D-128): one person's traffic; the node's memory and
+  # Postgres connections are counted at 2 + 1 during a rollout (docs/resources.md).
+  - target:
+      kind: HorizontalPodAutoscaler
+    patch: |-
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2

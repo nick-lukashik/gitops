@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: data
 resources:
   - secrets.sealedsecret.yaml
+  - tailor.sealedsecret.yaml
   - postgres.yaml
   - redis.yaml
   - rabbitmq.yaml

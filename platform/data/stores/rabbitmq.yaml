@@ -129,6 +129,10 @@ spec:
             - name: definitions
               mountPath: /etc/rabbitmq/definitions/20-users.json
               subPath: definitions.json
+            # The users of the Tailor V1 services (tailor.sealedsecret.yaml).
+            - name: tailor-users
+              mountPath: /etc/rabbitmq/definitions/30-tailor-users.json
+              subPath: tailor-users.json
       volumes:
         - name: conf
           configMap:
@@ -139,6 +143,9 @@ spec:
         - name: definitions
           secret:
             secretName: rabbitmq-definitions
+        - name: tailor-users
+          secret:
+            secretName: rabbitmq-tailor-users
   volumeClaimTemplates:
     - metadata:
         name: data
