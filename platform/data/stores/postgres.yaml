@@ -35,10 +35,6 @@ spec:
         login: true
         passwordSecret:
           name: pg-pay
-      # The old tailor-api (D-184): dropped after its database (2026-12-02, dump in notes);
-      # this entry and the Database below go in the next PR, once both are gone.
-      - name: tailor
-        ensure: absent
       - name: llm
         ensure: present
         login: true
@@ -129,17 +125,6 @@ spec:
     name: pg
   name: pay
   owner: pay
----
-apiVersion: postgresql.cnpg.io/v1
-kind: Database
-metadata:
-  name: tailor
-spec:
-  cluster:
-    name: pg
-  name: tailor
-  owner: tailor
-  ensure: absent
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Database
