@@ -116,7 +116,7 @@ Namespace `data` (`platform/data/stores/secrets.sealedsecret.yaml`). Everything 
 
 | Secret | Keys | Used by |
 |---|---|---|
-| `pg-id`, `pg-notifications`, `pg-wallet`, `pg-pay`, `pg-tailor`, `pg-llm` | `username`, `password` (`kubernetes.io/basic-auth`) | the database owner of each api; `pg-id` bootstraps the cluster |
+| `pg-id`, `pg-notifications`, `pg-wallet`, `pg-pay`, `pg-llm` | `username`, `password` (`kubernetes.io/basic-auth`) | the database owner of each api; `pg-id` bootstraps the cluster |
 | `redis-auth` | `password` | `requirepass` of Redis (id-api) |
 | `rabbitmq-definitions` | `definitions.json` | RabbitMQ users, one per api (SHA-256 password hashes), and their permissions |
 | `pg-tailor-<name>` (profile, sources, parser, catalog, tracker, generator) | `username`, `password` (`kubernetes.io/basic-auth`), in `tailor.sealedsecret.yaml` | the database owner of each `tailor-api-<name>` ([Tailor V1](#tailor-v1)) |
