@@ -51,9 +51,9 @@ configMapGenerator:
       - CV_PUBLIC_URL=https://cv.DOMAIN
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-generator
-    digest: sha256:5ac5f9b0813c0295e0a73ad6258b1e99ee6897256a5097c0e04409fe7c968459
+    digest: sha256:d8e9e39fe101387d0025dc894d628ecfdbe6d9cbd72cddfd3b6c05b5a0b7f5f4
 commonAnnotations:
-  nick-lukashik.com/source-sha: "ce04a0498a9defdc5ef61c1b3d01bef8d6d388e9"
+  nick-lukashik.com/source-sha: "65a70aebc17a4cde6cabb8727c256381b84d2403"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-generator
 replacements:
   # CV_PUBLIC_URL=https://cv.<domain>: the settings' domain.
