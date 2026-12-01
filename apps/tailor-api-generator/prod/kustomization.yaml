@@ -1,8 +1,8 @@
 # tailor-api-generator (repo tailor-api-generator): matches, CVs and packs of
-# applications, through llm-gateway and tailor-tex; the CV files in R2
+# applications, through llm-gateway and tailor-api-tex; the CV files in R2
 # nl-files-prod, public on cv.<domain> (taken over from tailor-api, ROLLOUT-V1).
 # Database tailor_generator, RabbitMQ.
-# It calls tailor-api-catalog, tailor-api-profile, tailor-api-parser, tailor-tex,
+# It calls tailor-api-catalog, tailor-api-profile, tailor-api-parser, tailor-api-tex,
 # llm-gateway, id-api (JWKS): each lists it as a caller.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -30,7 +30,7 @@ configMapGenerator:
       # The technology families (D-164).
       - PARSER_URL=http://tailor-api-parser.prod.svc
       - LLM_GATEWAY_URL=http://llm-gateway.prod.svc
-      - TEX_URL=http://tailor-tex.prod.svc
+      - TEX_URL=http://tailor-api-tex.prod.svc
       - TEX_CONCURRENCY=2
       - LLM_MATCH_MODEL=claude-sonnet-5-5
       - LLM_MATCH_EFFORT=medium
@@ -110,7 +110,7 @@ patches:
       - op: replace
         path: /spec/maxReplicas
         value: 2
-  # CVs, previews (pdftoppm) and cover letters in memory: tailor-tex needed 448 MiB
+  # CVs, previews (pdftoppm) and cover letters in memory: tailor-api-tex needed 448 MiB
   # for two builds; the generator holds the PDFs it stores, not the TeX run.
   - target:
       kind: Deployment

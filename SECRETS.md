@@ -163,7 +163,7 @@ The seven `tailor-api-*` services, their six databases and five RabbitMQ users c
 | internal token of profile | random | `INTERNAL_API_TOKEN` of profile, `PROFILE_TOKEN` of generator |
 | internal token of generator | random | `INTERNAL_API_TOKEN` of generator, `GENERATOR_TOKEN` of gateway |
 | model gateway key of parser and of generator | random, as `scripts/client-key.mjs` of `llm-gateway` makes it | `LLM_GATEWAY_KEY` of the service; its SHA-256 (not a secret) replaces the placeholder `keySha256` of its entry in `LLM_CLIENTS` of `apps/llm-gateway/prod` |
-| token of tailor-tex | the cluster: `INTERNAL_API_TOKEN` of `prod/tailor-tex-secrets` (sealed in one pipe on 08.11, stored nowhere else) | `TEX_TOKEN` of profile and generator |
+| token of tailor-api-tex | the cluster: `INTERNAL_API_TOKEN` of `prod/tailor-api-tex-secrets` (sealed in one pipe on 08.11, resealed under the new name on 02.12, stored nowhere else) | `TEX_TOKEN` of profile and generator |
 | R2 key of `nl-files-prod` | the cluster: `R2_*` of `prod/tailor-api-generator-secrets` (the old tailor-api's before it was removed) | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` of generator |
 
 Until every value is sealed and every hash is in, `make placeholders` fails (an empty SealedSecret, the placeholder digest `sha256:feedface…` or the placeholder key hash `feedface…`).

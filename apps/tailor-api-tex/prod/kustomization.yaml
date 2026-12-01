@@ -1,4 +1,5 @@
-# Tailor TeX (repo tailor-tex): CV data to a PDF through XeLaTeX (D-96).
+# Tailor TeX (repo tailor-api-tex; tailor-tex until 2026-12, D-134): CV data to a PDF
+# through XeLaTeX (D-96).
 # Internal: tailor-api-profile and tailor-api-generator call it, with
 # INTERNAL_API_TOKEN (the same value is TEX_TOKEN in their secrets). No database: the migrate Job of
 # components/api runs a no-op.
@@ -7,13 +8,13 @@ kind: Kustomization
 namespace: prod
 resources:
   - service.yaml
-  - tailor-tex-secrets.sealedsecret.yaml
+  - tailor-api-tex-secrets.sealedsecret.yaml
 components:
   - ../../../components/service
   - ../../../components/api
   - ../../../components/internal
 configMapGenerator:
-  - name: tailor-tex-config
+  - name: tailor-api-tex-config
     literals:
       - LOG_LEVEL=info
       # Two builds at once per pod; a third gets 429 at once (no queue).
@@ -21,11 +22,11 @@ configMapGenerator:
       - TEX_QUEUE_MAX=0
       - TEX_TIMEOUT_MS=45000
 images:
-  - name: ghcr.io/nick-lukashik/tailor-tex
-    digest: sha256:627014b50aa0d9e8e8866283839b0154ec62d385b98209230c6020a9581a9b95
+  - name: ghcr.io/nick-lukashik/tailor-api-tex
+    digest: sha256:0c3dd4fcd97119a2eeef41b4f0ee4093a61cbd92f2c7070525f9c06ab65de747
 commonAnnotations:
-  nick-lukashik.com/source-sha: "e7ee5292388f3cb5046b5f4f447a46973656d5ec"
-  nick-lukashik.com/source-repo: nick-lukashik/tailor-tex
+  nick-lukashik.com/source-sha: "052f861a088f08e5a5d11de9a24afbe52729f534"
+  nick-lukashik.com/source-repo: nick-lukashik/tailor-api-tex
 patches:
   # XeLaTeX: two parallel two-page builds were killed below 448 MiB; 768 MiB leaves room.
   - target:
