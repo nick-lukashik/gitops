@@ -53,3 +53,21 @@ patches:
       - op: replace
         path: /spec/maxReplicas
         value: 2
+  # Chromium for pages that need their scripts (patchright, D-185): one page at a
+  # time per pod, about 300 MiB with the browser up (it closes after 2 idle minutes);
+  # its profile and shared memory (--disable-dev-shm-usage) go to /tmp.
+  - target:
+      kind: Deployment
+      labelSelector: app.kubernetes.io/component=server
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 100m
+            memory: 384Mi
+          limits:
+            memory: 1Gi
+      - op: replace
+        path: /spec/template/spec/volumes/0/emptyDir/sizeLimit
+        value: 256Mi
