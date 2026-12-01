@@ -22,9 +22,9 @@ configMapGenerator:
       - DATABASE_POOL_MAX=3
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-sources
-    digest: sha256:2061c95e73aee001b1bd636901ff177a5fc80c6866ca2b5d29981907e9864990
+    digest: sha256:1260b33911ff08e750f83dfc3fe4ce4cc6296f96e918575c9a5d5943c4faeb54
 commonAnnotations:
-  nick-lukashik.com/source-sha: "06089f6acb8f53af5d5be856ce7e63a129277141"
+  nick-lukashik.com/source-sha: "507592234ff82f56f4c107788c0c7c164682a10e"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-sources
 patches:
   # Who may call this api, one entry per caller. A caller missing here gets a
