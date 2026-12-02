@@ -1,7 +1,7 @@
 # tailor-api-profile (repo tailor-api-profile): a person's profile document, its
 # versions and the master CV (step 1.1).
 # Internal (no route), database tailor_profile.
-# It calls tailor-tex, id-api (JWKS): each lists it as a caller.
+# It calls tailor-api-tex, id-api (JWKS): each lists it as a caller.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: prod
@@ -20,8 +20,7 @@ configMapGenerator:
       - LOG_LEVEL=info
       # 2 pods + 1 in a rollout x 3 connections (platform/data/stores/postgres.yaml).
       - DATABASE_POOL_MAX=3
-      # The PDF tool keeps its name tailor-tex until its rename (D-133).
-      - TEX_URL=http://tailor-tex.prod.svc
+      - TEX_URL=http://tailor-api-tex.prod.svc
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-profile
     digest: sha256:6780d8649873123f5cc58791800dd33880ac4ba451c21665a9e56e4f690b3153
