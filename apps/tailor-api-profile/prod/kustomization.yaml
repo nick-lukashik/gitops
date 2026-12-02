@@ -23,9 +23,9 @@ configMapGenerator:
       - TEX_URL=http://tailor-api-tex.prod.svc
 images:
   - name: ghcr.io/nick-lukashik/tailor-api-profile
-    digest: sha256:6780d8649873123f5cc58791800dd33880ac4ba451c21665a9e56e4f690b3153
+    digest: sha256:ec47696036983cee70fd28a87dd51fdb376a84ef651bba30759127a61fd7a29a
 commonAnnotations:
-  nick-lukashik.com/source-sha: "7b953a50ae52bb6e2ce4477165cf36725892c676"
+  nick-lukashik.com/source-sha: "152d957d04105488b86dc8aecdef94758cb0467c"
   nick-lukashik.com/source-repo: nick-lukashik/tailor-api-profile
 patches:
   # Who may call this api, one entry per caller. A caller missing here gets a
